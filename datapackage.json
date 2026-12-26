@@ -1,7 +1,7 @@
 {
   "name": "patent-applications-by-country",
   "title": "Patent Applications by Country",
-  "description": "China's inventors filed 1.7 million patent applications at home in 2024, more than twice as many as America, Japan and South Korea put together. Patent applications by residents and from abroad, by country, each year since 1980.",
+  "description": "People and companies in China filed 1.7 million patent applications at home in 2024, more than twice as many as America, Japan and South Korea put together. Patent applications by residents and from abroad, by country, each year since 1980.",
   "keywords": [
     "patents by country",
     "patent applications by country",
@@ -88,12 +88,12 @@
           {
             "name": "applications_by_residents",
             "type": "integer",
-            "description": "Applications filed by people and companies based in the country. Blank where not reported."
+            "description": "Applications whose first-named applicant, a person or a company, is based in the country. Blank where not reported."
           },
           {
             "name": "applications_from_abroad",
             "type": "integer",
-            "description": "Applications filed in the country by people and companies based elsewhere. Blank where not reported."
+            "description": "Applications whose first-named applicant is based in another country. Blank where not reported."
           },
           {
             "name": "population",
@@ -112,7 +112,7 @@
       "name": "by-region",
       "path": "data/by-region.csv",
       "title": "Patent applications, world and regions",
-      "description": "World Bank totals, rounded to the nearest hundred by the source.",
+      "description": "World Bank totals. The world figure is rounded to the nearest hundred; the others add up whichever offices reported that year, so they can jump.",
       "mediatype": "text/csv",
       "encoding": "utf-8",
       "schema": {
@@ -139,12 +139,12 @@
           {
             "name": "applications_by_residents",
             "type": "integer",
-            "description": "Applications filed by people and companies based in the country. Blank where not reported."
+            "description": "Applications whose first-named applicant, a person or a company, is based in the country. Blank where not reported."
           },
           {
             "name": "applications_from_abroad",
             "type": "integer",
-            "description": "Applications filed in the country by people and companies based elsewhere. Blank where not reported."
+            "description": "Applications whose first-named applicant is based in another country. Blank where not reported."
           },
           {
             "name": "population",
@@ -164,7 +164,7 @@
     {
       "name": "china",
       "title": "China files 1.7 million patent applications a year, up from 25,000 in 2000",
-      "description": "Applications filed in each country by its own residents. China passed Japan in 2010. In 2024 it filed 1.67 million; the United States, Japan and South Korea together filed 700,000. From 2017 China counts only applications whose fee was paid, so earlier figures are not strictly comparable.",
+      "description": "Applications filed in each country by its own residents. China passed Japan in 2010. In 2024 it filed 1.67 million; the United States, Japan and South Korea together filed 700,000. From 2017 China counts only applications whose fee was paid, so earlier figures are not comparable year for year.",
       "resources": [
         "by-country"
       ],
@@ -725,8 +725,8 @@
     },
     {
       "name": "india",
-      "title": "India's inventors now file more patent applications than Germany's",
-      "description": "Applications filed in each country by its own residents. India went from 2,200 in 2000 to 63,000 in 2024, and more than doubled in the last three years. It passed the United Kingdom in 2017 and Germany in 2022.",
+      "title": "India now files more patent applications at home than Germany",
+      "description": "Applications filed in each country by its own residents. India went from 2,200 in 2000 to 63,000 in 2024, and more than doubled in the last three years. It passed the United Kingdom in 2017 and Germany in 2022. Germans also file about 25,000 a year at the European Patent Office, which is not counted here.",
       "resources": [
         "by-country"
       ],
