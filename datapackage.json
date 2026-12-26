@@ -1,0 +1,1173 @@
+{
+  "name": "patent-applications-by-country",
+  "title": "Patent Applications by Country",
+  "description": "China's inventors filed 1.7 million patent applications at home in 2024, more than twice as many as America, Japan and South Korea put together. Patent applications by residents and from abroad, by country, each year since 1980.",
+  "keywords": [
+    "patents by country",
+    "patent applications by country",
+    "China patent applications",
+    "number of patents per year",
+    "patents per capita by country",
+    "India patent applications",
+    "WIPO patent statistics"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "WIPO, in the World Bank's World Development Indicators: patent applications by residents (IP.PAT.RESD)",
+      "path": "https://data.worldbank.org/indicator/IP.PAT.RESD"
+    },
+    {
+      "title": "WIPO, in the World Bank's World Development Indicators: patent applications by nonresidents (IP.PAT.NRES)",
+      "path": "https://data.worldbank.org/indicator/IP.PAT.NRES"
+    },
+    {
+      "title": "World Bank, World Development Indicators: population (SP.POP.TOTL)",
+      "path": "https://data.worldbank.org/indicator/SP.POP.TOTL"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 400,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "by-country": {
+          "key": [
+            "country_code",
+            "year"
+          ],
+          "dateField": "year"
+        },
+        "by-region": {
+          "key": [
+            "region_code",
+            "year"
+          ],
+          "dateField": "year"
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "by-country",
+      "path": "data/by-country.csv",
+      "title": "Patent applications by country since 1980",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country_code",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "World Bank three-letter code."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory, as the World Bank names it."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year the application was filed."
+          },
+          {
+            "name": "applications_by_residents",
+            "type": "integer",
+            "description": "Applications filed by people and companies based in the country. Blank where not reported."
+          },
+          {
+            "name": "applications_from_abroad",
+            "type": "integer",
+            "description": "Applications filed in the country by people and companies based elsewhere. Blank where not reported."
+          },
+          {
+            "name": "population",
+            "type": "integer",
+            "description": "Population in the middle of the year."
+          },
+          {
+            "name": "resident_applications_per_million",
+            "type": "number",
+            "description": "Applications by residents for every million people. Worked out by DataHub."
+          }
+        ]
+      }
+    },
+    {
+      "name": "by-region",
+      "path": "data/by-region.csv",
+      "title": "Patent applications, world and regions",
+      "description": "World Bank totals, rounded to the nearest hundred by the source.",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "region_code",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "region_code",
+            "type": "string",
+            "description": "World Bank three-letter code."
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "World, region or income group."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year the application was filed."
+          },
+          {
+            "name": "applications_by_residents",
+            "type": "integer",
+            "description": "Applications filed by people and companies based in the country. Blank where not reported."
+          },
+          {
+            "name": "applications_from_abroad",
+            "type": "integer",
+            "description": "Applications filed in the country by people and companies based elsewhere. Blank where not reported."
+          },
+          {
+            "name": "population",
+            "type": "integer",
+            "description": "Population in the middle of the year."
+          },
+          {
+            "name": "resident_applications_per_million",
+            "type": "number",
+            "description": "Applications by residents for every million people. Worked out by DataHub."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "china",
+      "title": "China files 1.7 million patent applications a year, up from 25,000 in 2000",
+      "description": "Applications filed in each country by its own residents. China passed Japan in 2010. In 2024 it filed 1.67 million; the United States, Japan and South Korea together filed 700,000. From 2017 China counts only applications whose fee was paid, so its earlier figures are a little high next to later ones.",
+      "resources": [
+        "by-country"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": "datum.country == 'China' || datum.country == 'United States' || datum.country == 'Japan' || datum.country == 'Korea, Rep.'"
+          },
+          {
+            "filter": "datum.applications_by_residents != null && datum.applications_by_residents != ''"
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.applications_by_residents)",
+            "as": "v"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'United States'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'Japan'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'Korea, Rep.'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'China'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'China' && datum.yr == 2014"
+              },
+              {
+                "calculate": "'China'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -10,
+              "dy": -8
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'China' && datum.yr == datum.last"
+              },
+              {
+                "calculate": "format(datum.v/1e6,'.1f') + ' million'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dy": -14,
+              "dx": -4
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'Japan' && datum.yr == 1996"
+              },
+              {
+                "calculate": "'Japan'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'United States' && datum.yr == 2021"
+              },
+              {
+                "calculate": "'United States'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'Korea, Rep.' && datum.yr == 2021"
+              },
+              {
+                "calculate": "'South Korea'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "dy": 20
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 1980,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "datum.value == 0 ? '0' : datum.value >= 1e6 ? format(datum.value/1e6, '.1f') + ' million' : format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    1800000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "india",
+      "title": "India's inventors now file more patents than Germany's",
+      "description": "Applications filed in each country by its own residents. India went from 2,200 in 2000 to 63,000 in 2024, and more than doubled in the last three years. It passed the United Kingdom in 2016 and Germany in 2022.",
+      "resources": [
+        "by-country"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.country == 'India' || datum.country == 'Germany' || datum.country == 'United Kingdom'"
+          },
+          {
+            "filter": "datum.applications_by_residents != null && datum.applications_by_residents != ''"
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.applications_by_residents)",
+            "as": "v"
+          },
+          {
+            "filter": "datum.yr >= 2000"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'Germany'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'United Kingdom'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'India'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Applications by residents",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'Germany' && datum.yr == 2010"
+              },
+              {
+                "calculate": "'Germany'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'United Kingdom' && datum.yr == 2006"
+              },
+              {
+                "calculate": "'United Kingdom'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'India' && datum.yr == 2020"
+              },
+              {
+                "calculate": "'India'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -8,
+              "dy": -8
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country == 'India' && datum.yr == datum.last"
+              },
+              {
+                "calculate": "format(datum.v,',.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -14,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "",
+                  "format": "d",
+                  "tickCount": 6,
+                  "grid": false
+                },
+                "scale": {
+                  "domainMin": 2000,
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Patent applications a year by residents",
+                  "tickCount": 5,
+                  "labelExpr": "format(datum.value, ',')"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    70000
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
