@@ -615,7 +615,7 @@
           {
             "transform": [
               {
-                "filter": "datum.country == 'United States' && datum.yr == 2021"
+                "filter": "datum.country == 'United States' && datum.yr == datum.last"
               },
               {
                 "calculate": "'United States'",
@@ -627,7 +627,8 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#6b7280",
-              "dy": -14
+              "align": "right",
+              "dy": -16
             },
             "encoding": {
               "x": {
@@ -668,7 +669,7 @@
           {
             "transform": [
               {
-                "filter": "datum.country == 'Korea, Rep.' && datum.yr == 2021"
+                "filter": "datum.country == 'Korea, Rep.' && datum.yr == datum.last"
               },
               {
                 "calculate": "'South Korea'",
@@ -680,6 +681,7 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#6b7280",
+              "align": "right",
               "dy": 20
             },
             "encoding": {
@@ -723,7 +725,7 @@
     },
     {
       "name": "india",
-      "title": "India's inventors now file more patents than Germany's",
+      "title": "India's inventors now file more patent applications than Germany's",
       "description": "Applications filed in each country by its own residents. India went from 2,200 in 2000 to 63,000 in 2024, and more than doubled in the last three years. It passed the United Kingdom in 2017 and Germany in 2022.",
       "resources": [
         "by-country"
@@ -953,7 +955,7 @@
           {
             "transform": [
               {
-                "filter": "datum.country == 'Germany' && datum.yr == 2010"
+                "filter": "datum.country == 'Germany' && datum.yr == 2013"
               },
               {
                 "calculate": "'Germany'",
@@ -965,7 +967,7 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#6b7280",
-              "dy": -14
+              "dy": -18
             },
             "encoding": {
               "x": {
@@ -1006,7 +1008,7 @@
           {
             "transform": [
               {
-                "filter": "datum.country == 'United Kingdom' && datum.yr == 2006"
+                "filter": "datum.country == 'United Kingdom' && datum.yr == 2008"
               },
               {
                 "calculate": "'United Kingdom'",
@@ -1018,7 +1020,7 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#6b7280",
-              "dy": -14
+              "dy": -18
             },
             "encoding": {
               "x": {
@@ -1117,7 +1119,7 @@
                 "filter": "datum.country == 'India' && datum.yr == datum.last"
               },
               {
-                "calculate": "format(datum.v,',.0f')",
+                "calculate": "format(round(datum.v/1000)*1000,',')",
                 "as": "lab"
               }
             ],
