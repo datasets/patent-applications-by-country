@@ -618,7 +618,7 @@
                 "filter": "datum.country == 'United States' && datum.yr == datum.last"
               },
               {
-                "calculate": "'United States'",
+                "calculate": "'US'",
                 "as": "lab"
               }
             ],
